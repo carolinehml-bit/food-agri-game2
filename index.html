@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>樂齡食農生活達人｜手機互動問答</title>
+  <style>
+    :root {
+      --bg-cream: #fbf8f1;
+      --card-white: #ffffff;
+      --forest: #1e4d38;
+      --forest-light: #e8f3ed;
+      --amber: #d97706;
+      --amber-light: #fef3c7;
+      --ink: #1b2420;
+      --muted: #55625b;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --bad: #b91c1c;
+      --bad-bg: #fee2e2;
+      --border: #c9d8d0;
+      --base-font: 19px;
+    }
+
+    body.large-font {
+      --base-font: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      font-size: var(--base-font);
+      background: var(--bg-cream);
+      color: var(--ink);
+      line-height: 1.55;
+    }
+
+    .app-wrap {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 16px 16px 40px;
+    }
+
+    .top-header {
+      background: var(--forest);
+      color: #fff;
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: 0 4px 14px rgba(30, 77, 56, 0.14);
+    }
+
+    .top-header h1 {
+      margin: 0 0 6px;
+      font-size: 1.35em;
+      letter-spacing: 0.5px;
+    }
+
+    .top-header p {
+      margin: 0;
+      font-size: 0.92em;
+      color: #dcefe4;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .btn {
+      border: 2px solid var(--forest);
+      background: #fff;
+      color: var(--forest);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.9em;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 46px;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover, .btn:focus {
+      background: var(--forest-light);
+    }
+
+    .btn-primary {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: #fff;
+    }
+
+    .btn-primary:hover, .btn-primary:focus {
+      background: #b45309;
+      border-color: #b45309;
+    }
+
+    .card {
+      background: var(--card-white);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-top: 16px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+    }
+
+    .field-label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--forest);
+    }
+
+    .input-text {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 1em;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      background: #fff;
+      color: var(--ink);
+      min-height: 50px;
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--forest-light);
+      border: 1.5px solid #9ec2b0;
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-top: 14px;
+      font-weight: 700;
+    }
+
+    .timer-pill {
+      background: var(--amber);
+      color: #fff;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .q-badge {
+      display: inline-block;
+      background: var(--amber-light);
+      color: #92400e;
+      border: 1.5px solid #f59e0b;
+      border-radius: 999px;
+      padding: 3px 12px;
+      font-size: 0.85em;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .q-title {
+      font-size: 1.15em;
+      font-weight: 700;
+      margin: 0 0 14px;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      font-size: 0.98em;
+      line-height: 1.45;
+      cursor: pointer;
+      min-height: 56px;
+      transition: all 0.15s ease;
+    }
+
+    .opt-btn:hover {
+      border-color: var(--forest);
+      background: var(--forest-light);
+    }
+
+    /* 置中即時回饋彈窗 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 28, 23, 0.58);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 999;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 540px;
+      background: #fff;
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.25);
+      border: 3px solid var(--forest);
+    }
+
+    .modal-box.is-correct {
+      border-color: var(--ok);
+    }
+
+    .modal-box.is-wrong {
+      border-color: var(--bad);
+    }
+
+    .modal-status {
+      font-size: 1.25em;
+      font-weight: 800;
+      padding: 8px 14px;
+      border-radius: 12px;
+      display: inline-block;
+      margin-bottom: 10px;
+    }
+
+    .is-correct .modal-status {
+      background: var(--ok-bg);
+      color: var(--ok);
+    }
+
+    .is-wrong .modal-status {
+      background: var(--bad-bg);
+      color: var(--bad);
+    }
+
+    .line-preview {
+      white-space: pre-wrap;
+      background: #f3f6f4;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 0.9em;
+      border: 1px solid var(--border);
+      margin-top: 10px;
+    }
+
+    .footer-note {
+      margin-top: 26px;
+      text-align: center;
+      font-size: 0.85em;
+      color: var(--muted);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-wrap">
+    <header class="top-header">
+      <h1>樂齡食農生活達人｜手機互動問答</h1>
+      <p>吃在地・食當季・三章一Q・惜食與健康餐盤</p>
+      <div class="toolbar">
+        <button type="button" class="btn" id="fontToggleBtn" onclick="toggleFontSize()">字體放大：關</button>
+        <button type="button" class="btn" onclick="resetToStart()">重新登入</button>
+      </div>
+    </header>
+
+    <!-- 登入區（輸入姓名並按下開始後才啟動計時） -->
+    <section class="card" id="startCard">
+      <label class="field-label" for="studentName">請輸入學員姓名（或暱稱＋組別）</label>
+      <input
+        type="text"
+        id="studentName"
+        class="input-text"
+        placeholder="例如：林阿嬤（第2組）或 王大明"
+      />
+
+      <div style="margin-top: 18px;">
+        <button type="button" class="btn btn-primary" style="width: 100%; font-size: 1.05em;" onclick="startQuiz()">
+          輸入完成，開始作答並計時 ▶
+        </button>
+      </div>
+    </section>
+
+    <!-- 作答區 -->
+    <section class="card hidden" id="quizCard">
+      <div class="status-bar">
+        <div>學員：<span id="displayStudentName">-</span></div>
+        <div>進度：<span id="progressText">1 / 19</span> 得分：<span id="scoreText">0</span></div>
+        <div class="timer-pill">計時：<span id="timerText">00:00</span></div>
+      </div>
+
+      <div style="margin-top: 16px;">
+        <span class="q-badge" id="qUnitBadge">單元</span>
+        <h2 class="q-title" id="qTitle">題目載入中...</h2>
+        <div class="options-list" id="optionsList"></div>
+      </div>
+    </section>
+
+    <!-- 結算與 LINE 分享區 -->
+    <section class="card hidden" id="resultCard">
+      <span class="q-badge">闖關完成</span>
+      <h2 class="q-title" id="resultSummaryTitle">恭喜完成作答！</h2>
+      <p id="resultDetailText"></p>
+
+      <label class="field-label" style="margin-top: 12px;">LINE 成績分享摘要（可一鍵複製貼到班級群組）</label>
+      <div class="line-preview" id="lineShareText"></div>
+
+      <div class="toolbar" style="margin-top: 14px;">
+        <button type="button" class="btn btn-primary" onclick="copyLineSummary()">一鍵複製 LINE 成績文字</button>
+        <button type="button" class="btn" onclick="resetToStart()">再玩一次</button>
+      </div>
+    </section>
+
+    <footer class="footer-note">
+      © 無心農場／劉惠敏 版權所有｜非營利課程使用
+    </footer>
+  </div>
+
+  <!-- 置中即時回饋彈窗 -->
+  <div class="modal-backdrop" id="feedbackModal" role="dialog" aria-modal="true">
+    <div class="modal-box" id="feedbackBox">
+      <div class="modal-status" id="feedbackStatus">答對了！</div>
+      <p id="feedbackExplanation" style="margin: 8px 0 18px;"></p>
+      <button type="button" class="btn btn-primary" style="width: 100%;" id="modalNextBtn" onclick="handleModalNext()">
+        下一題 ▶
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const QUESTION_BANK = [
+      {
+        unitLabel: "單元 1｜吃在地・食當季",
+        q: "買菜時選擇「吃在地、食當季」的食材，最貼近下列哪一項好處？",
+        options: [
+          "運輸距離較短、減少食物里程，當季食材通常新鮮且風味佳",
+          "一定要從很遠的地方空運來才代表高級",
+          "只要放進冰箱就能變成當季食材",
+          "只能在特定百貨公司才買得到"
+        ],
+        answer: 0,
+        explain: "在地當季食材減少長途運輸與冷鏈碳排，順應節氣生長也較符合自然風味與實惠價格。"
+      },
+      {
+        unitLabel: "單元 1｜吃在地・食當季",
+        q: "下列哪一組蔬果比較符合台灣秋冬至春季常見的當令食材？",
+        options: [
+          "白蘿蔔、高麗菜、橘子",
+          "芒果、愛文荔枝、土芒果",
+          "文旦、新鮮龍眼",
+          "所有蔬果一年四季味道完全一樣"
+        ],
+        answer: 0,
+        explain: "白蘿蔔、高麗菜與橘子在秋冬至春季盛產，口感清甜多汁，是日常餐桌的好夥伴。"
+      },
+      {
+        unitLabel: "單元 1｜三章一Q安心選",
+        q: "挑選農產品時常見的「三章一Q」，不包含下列哪一項？",
+        options: [
+          "有機標章",
+          "產銷履歷標章",
+          "CAS 台灣優良農產品標章或生產追溯 QR Code",
+          "隨意手寫沒有任何來源資訊的散裝紙條"
+        ],
+        answer: 3,
+        explain: "「三章一Q」指的是有機標章、產銷履歷、CAS 標章與生產追溯 QR Code，有助於辨識來源與把關資訊。"
+      },
+      {
+        unitLabel: "單元 2｜原型食物辨識",
+        q: "下列哪一項最接近少加工、看得出原本樣貌的「原型食物」？",
+        options: [
+          "整條帶皮地瓜或玉米筍",
+          "色素糖果與含糖飲料",
+          "過度油炸且看不出原料的加工零食",
+          "重口味調味粉包"
+        ],
+        answer: 0,
+        explain: "原型食物保留食材原本樣貌、加工少，能減少多餘的鈉、糖與食品添加物攝取。"
+      },
+      {
+        unitLabel: "單元 2｜豆製品與食材挑選",
+        q: "傳統板豆腐與挑選蔬果時，下列哪一項做法較為合適？",
+        options: [
+          "挑選外觀自然、無異味與腐敗跡象的食材，並留意保存方式",
+          "只挑顏色最鮮豔或越硬越好的不管季節",
+          "買回家後不管需不需要冷藏通通堆在一起",
+          "只要外包裝破損也無所謂"
+        ],
+        answer: 0,
+        explain: "挑食材要看新鮮度、氣味與保存條件，豆腐開封後也應妥善保存並盡快食用。"
+      },
+      {
+        unitLabel: "單元 2｜神秘箱實物・南薑",
+        q: "【南薑】摸起來硬實有節、帶有木質與胡椒清香的「南薑」，在料理與日常飲食中可以怎麼發揮好處？",
+        options: [
+          "只能拿來當生菜沙拉吃，不能加熱",
+          "可用於燉湯、滷肉或醃漬提味，幫助減少過多鹽巴",
+          "一定要放進冷凍庫冰到結冰才不會壞",
+          "只要有發芽就完全不能食用"
+        ],
+        answer: 1,
+        explain: "南薑比一般嫩薑質地緊實、纖維較粗，香氣帶點木質與胡椒清香；在燉湯、滷肉或醃漬時放幾片增香，能自然減少鹽分攝取。"
+      },
+      {
+        unitLabel: "單元 2｜神秘箱實物・檸檬香茅",
+        q: "【檸檬香茅】細長葉身、輕輕搓揉就會散發清新檸檬香氣的「檸檬香茅」，下列哪一項說法最貼近生活應用？",
+        options: [
+          "只能種在深山裡，陽台完全種不活",
+          "只能拿來掃地，不能煮茶或入菜",
+          "耐旱好種、適合陽台盆栽，可拍扁煮香茅茶或燉湯提香",
+          "一定要加很多重鹹醬料才會有味道"
+        ],
+        answer: 2,
+        explain: "檸檬香茅耐旱、少病蟲害，很適合居家陽台種植；剪幾段拍扁煮茶、蒸魚或燉雞湯，不用重口味調味就能增添清爽香氣。"
+      },
+      {
+        unitLabel: "單元 2｜神秘箱實物・老的秋葵",
+        q: "【老的秋葵】摸起來像五角秋葵卻硬得像木頭、搖起來有沙沙聲的「老秋葵」，代表什麼食農與惜食意義？",
+        options: [
+          "已經壞掉了，只能當一般垃圾丟棄",
+          "採收太晚導致纖維木質化，但曬乾後種子可留種或作天然刷具／擺飾",
+          "煮越久就會變得跟嫩秋葵一樣軟嫩好吃",
+          "只有進口的秋葵才會變老"
+        ],
+        answer: 1,
+        explain: "秋葵在樹上留太久會纖維化、變硬難咬，但惜食達人會把老秋葵曬乾，留存種子作為下一季播種，或作為天然刷具、乾燥素材，展現全食物循環利用。"
+      },
+      {
+        unitLabel: "單元 2｜神秘箱實物・老的洛神",
+        q: "【老的洛神】摸起來像小花苞或小鈴鐺、在枝頭放老後水分減少、變乾硬深色的「老洛神」，可以怎麼看待與利用？",
+        options: [
+          "因為沒那麼水嫩，只能直接丟掉浪費",
+          "雖然口感不如新鮮洛神鮮嫩，但仍可曬乾保存、留種或做堆肥循環利用",
+          "一定要用大量白糖醃漬才算惜食",
+          "老洛神跟南薑是同一種植物"
+        ],
+        answer: 1,
+        explain: "新鮮洛神酸甜多汁，放老後水分減少、質地變乾硬，不適合直接當鮮嫩食材吃，但仍可透過曬乾留存、收集種子或循環利用，讓食材發揮最後價值。"
+      },
+      {
+        unitLabel: "單元 3｜冰箱尋寶與保鮮術",
+        q: "剛煮好的熱湯或滷肉，應該怎麼放進冰箱比較安全又不影響其他食材？",
+        options: [
+          "放至微溫、加蓋或裝入密封盒後再放入冷藏",
+          "滾燙冒煙直接塞進去，蓋子完全不蓋",
+          "放在室溫餐桌上放兩天再冰",
+          "倒進生肉盒子裡一起冰"
+        ],
+        answer: 0,
+        explain: "熟食放至微溫並加蓋密封冷藏，可減少對冰箱溫度的衝擊，也能避免湯汁滴落造成交叉污染。"
+      },
+      {
+        unitLabel: "單元 3｜冰箱尋寶與保鮮術",
+        q: "生鮮肉品與熟食或即食食物在冰箱中擺放時，哪一項原則最重要？",
+        options: [
+          "生熟食分開、加蓋或密封，避免生肉汁液滴落污染其他食物",
+          "生魚生肉直接放在熟菜正上方",
+          "所有食材都不包、不蓋，直接裸放",
+          "放進冰箱就永遠不會壞"
+        ],
+        answer: 0,
+        explain: "冰箱是延緩腐敗的工具，生熟食分層與密封防滴水是居家食安的基本功。"
+      },
+      {
+        unitLabel: "單元 3｜冰箱尋寶與保鮮術",
+        q: "整條未切的「地瓜」或乾燥整顆「洋蔥」，平常較適合放在哪裡保存？",
+        options: [
+          "室溫陰涼通風、避潮濕與直射日照處（切開後再密封冷藏並盡快吃完）",
+          "泡在水桶裡每天泡水",
+          "直接曬在太陽底下曝曬一整天",
+          "放進冰箱就不用管它半年"
+        ],
+        answer: 0,
+        explain: "整條未切地瓜與乾燥整顆洋蔥適合放在陰涼通風乾燥處；一旦切開就要包好或密封冷藏並盡快食用。"
+      },
+      {
+        unitLabel: "單元 4｜惜食全食物利用",
+        q: "看到形狀彎曲、大小不一或表皮微瑕的「格外品（醜蔬果）」，下列哪種想法最符合惜食精神？",
+        options: [
+          "外觀不完美不代表不能吃，只要新鮮安全仍可挑選與烹調利用",
+          "只要長得不漂亮就一定有毒不能買",
+          "只能全部丟棄不能入菜",
+          "只有形狀完美的才算營養"
+        ],
+        answer: 0,
+        explain: "農作物生長受氣候與土壤影響，形狀或外觀略有差異很常見，支持格外品有助減少食物浪費。"
+      },
+      {
+        unitLabel: "單元 4｜惜食全食物利用",
+        q: "清洗乾淨的柑橘皮、鳳梨皮或菜梗，在惜食生活中可以怎麼運用？",
+        options: [
+          "可依需求熬煮高湯、做漬物，或按比例製作環保清潔酵素等再利用",
+          "一律只能當垃圾丟掉，完全沒有其他用途",
+          "發酵瓶蓋子鎖死完全不排氣也無所謂",
+          "拿來當作眼藥水使用"
+        ],
+        answer: 0,
+        explain: "全食物利用能減少廚餘量；若製作清潔酵素，也務必留意發酵初期排氣安全與標示清楚。"
+      },
+      {
+        unitLabel: "單元 4｜惜食全食物利用",
+        q: "要減少家裡食材放到過期或壞掉，下列哪一個習慣最實用？",
+        options: [
+          "採買前先看冰箱庫存、量力而買，並將較早買的食材放在前面先吃",
+          "看到特價就大量囤貨，放到忘記也沒關係",
+          "每次煮飯都煮超多，吃不完直接倒掉",
+          "把所有食物都混在一起不標示"
+        ],
+        answer: 0,
+        explain: "「先買先吃、適量採買」能從源頭減少浪費，也替荷包省錢。"
+      },
+      {
+        unitLabel: "單元 5｜在地雜糧與減鹽調味",
+        q: "想讓日常主食與飲食更豐富、增加膳食纖維與雜糧營養，可以怎麼做？",
+        options: [
+          "在白米飯中加入地瓜、南瓜或國產雜糧一起煮，並搭配豆魚蛋肉與蔬菜",
+          "三餐只吃精製白糖與重鹹醬汁",
+          "完全不吃任何蔬菜與全穀雜糧",
+          "每天只喝含糖飲料當正餐"
+        ],
+        answer: 0,
+        explain: "台灣在地雜糧如地瓜、南瓜、山藥與國產黃豆都是很好的食材，搭配均衡飲食有助維持活力。"
+      },
+      {
+        unitLabel: "單元 5｜在地雜糧與減鹽調味",
+        q: "想要落實「減鹽調味」，下列哪一種方式最自然又美味？",
+        options: [
+          "善用香菇、昆布、薑蒜、香茅、紫蘇等天然香氣提味，減少重鹹醬料",
+          "把鹽巴與醬油加倍才吃得出味道",
+          "湯裡倒進一整罐醬油提鮮",
+          "完全不看含鈉量直接狂沾醬"
+        ],
+        answer: 0,
+        explain: "利用天然食材與香草辛香料增添香氣與層次，能幫助降低對高鈉醬料的依賴。"
+      },
+      {
+        unitLabel: "單元 6｜健康餐盤與食農行動",
+        q: "依照「我的餐盤」均衡飲食原則，下列哪一項比例概念最正確？",
+        options: [
+          "菜比水果多一點、飯跟蔬菜一樣多，豆魚蛋肉一掌心、水果拳頭大，早晚一杯奶／豆漿",
+          "整盤全部都是炸物與白飯，完全沒有蔬菜",
+          "只吃水果不吃飯也不吃蛋白質",
+          "把甜食當成唯一的主食"
+        ],
+        answer: 0,
+        explain: "「我的餐盤」用拳頭、掌心與比例口訣幫助日常抓份量，簡單好記、方便在生活中實踐。"
+      },
+      {
+        unitLabel: "單元 6｜健康餐盤與食農行動",
+        q: "上完食農教育課程後，哪一種做法最適合作為長期的「居家食農行動」？",
+        options: [
+          "挑一兩件做得到的小事持續練習，例如看標章買菜、冰箱生熟分層、惜食不浪費並與家人分享",
+          "聽完就忘，回家完全不改變任何習慣",
+          "強迫自己一次做十件高難度任務導致壓力大",
+          "把剩餘食材隨意丟棄"
+        ],
+        answer: 0,
+        explain: "食農教育重在生活實踐，從一兩個小習慣開始、慢慢累積，就能讓自己與家人吃得更安心。"
+      }
+    ];
+
+    let currentIndex = 0;
+    let score = 0;
+    let studentName = "";
+    let timerInterval = null;
+    let elapsedSeconds = 0;
+    let isLargeFont = false;
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function startTimer() {
+      stopTimer();
+      elapsedSeconds = 0;
+      document.getElementById("timerText").textContent = "00:00";
+      timerInterval = setInterval(() => {
+        elapsedSeconds += 1;
+        document.getElementById("timerText").textContent = formatTime(elapsedSeconds);
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function startQuiz() {
+      const nameInput = document.getElementById("studentName").value.trim();
+      if (!nameInput) {
+        alert("請先輸入姓名（或暱稱／組別），再按開始作答並計時喔！");
+        document.getElementById("studentName").focus();
+        return;
+      }
+
+      studentName = nameInput;
+      currentIndex = 0;
+      score = 0;
+
+      document.getElementById("displayStudentName").textContent = studentName;
+      document.getElementById("startCard").classList.add("hidden");
+      document.getElementById("resultCard").classList.add("hidden");
+      document.getElementById("quizCard").classList.remove("hidden");
+
+      renderQuestion();
+      startTimer();
+    }
+
+    function renderQuestion() {
+      const item = QUESTION_BANK[currentIndex];
+      document.getElementById("progressText").textContent = `${currentIndex + 1} / ${QUESTION_BANK.length}`;
+      document.getElementById("scoreText").textContent = `${score}`;
+      document.getElementById("qUnitBadge").textContent = item.unitLabel;
+      document.getElementById("qTitle").textContent = item.q;
+
+      const listEl = document.getElementById("optionsList");
+      listEl.innerHTML = "";
+      const labels = ["A", "B", "C", "D"];
+
+      item.options.forEach((optText, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "opt-btn";
+        btn.textContent = `${labels[idx]}. ${optText}`;
+        btn.onclick = () => selectAnswer(idx);
+        listEl.appendChild(btn);
+      });
+    }
+
+    function selectAnswer(chosenIdx) {
+      const item = QUESTION_BANK[currentIndex];
+      const isCorrect = chosenIdx === item.answer;
+      const labels = ["A", "B", "C", "D"];
+
+      if (isCorrect) {
+        score += 10;
+        document.getElementById("scoreText").textContent = `${score}`;
+      }
+
+      const modal = document.getElementById("feedbackModal");
+      const box = document.getElementById("feedbackBox");
+      const statusEl = document.getElementById("feedbackStatus");
+      const expEl = document.getElementById("feedbackExplanation");
+      const nextBtn = document.getElementById("modalNextBtn");
+
+      box.classList.remove("is-correct", "is-wrong");
+      if (isCorrect) {
+        box.classList.add("is-correct");
+        statusEl.textContent = "答對了！＋10 分";
+      } else {
+        box.classList.add("is-wrong");
+        statusEl.textContent = `這題正確答案是（${labels[item.answer]}）`;
+      }
+
+      expEl.textContent = item.explain;
+      nextBtn.textContent = currentIndex + 1 < QUESTION_BANK.length ? "下一題 ▶" : "查看成績與 LINE 分享 ▶";
+      modal.classList.add("show");
+    }
+
+    function handleModalNext() {
+      document.getElementById("feedbackModal").classList.remove("show");
+      if (currentIndex + 1 < QUESTION_BANK.length) {
+        currentIndex += 1;
+        renderQuestion();
+      } else {
+        finishQuiz();
+      }
+    }
+
+    function finishQuiz() {
+      stopTimer();
+      document.getElementById("feedbackModal").classList.remove("show");
+      document.getElementById("quizCard").classList.add("hidden");
+      document.getElementById("resultCard").classList.remove("hidden");
+
+      const maxScore = QUESTION_BANK.length * 10;
+      const timeStr = formatTime(elapsedSeconds);
+
+      document.getElementById("resultSummaryTitle").textContent = `${studentName}，完成闖關囉！`;
+      document.getElementById("resultDetailText").textContent =
+        `總得分：${score} / ${maxScore} 分｜作答時間：${timeStr}`;
+
+      const shareText =
+`【樂齡食農生活達人｜闖關成績】
+學員：${studentName}
+得分：${score} / ${maxScore} 分
+花費時間：${timeStr}
+一起吃在地、食當季、惜食健康吃！`;
+
+      document.getElementById("lineShareText").textContent = shareText;
+    }
+
+    function copyLineSummary() {
+      const text = document.getElementById("lineShareText").textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          alert("已複製 LINE 成績文字，打開 LINE 群組貼上即可分享！");
+        }).catch(() => {
+          fallbackCopy(text);
+        });
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      alert("已複製 LINE 成績文字，打開 LINE 群組貼上即可分享！");
+    }
+
+    function toggleFontSize() {
+      isLargeFont = !isLargeFont;
+      document.body.classList.toggle("large-font", isLargeFont);
+      document.getElementById("fontToggleBtn").textContent = `字體放大：${isLargeFont ? "開" : "關"}`;
+    }
+
+    function resetToStart() {
+      stopTimer();
+      document.getElementById("feedbackModal").classList.remove("show");
+      document.getElementById("quizCard").classList.add("hidden");
+      document.getElementById("resultCard").classList.add("hidden");
+      document.getElementById("startCard").classList.remove("hidden");
+      document.getElementById("timerText").textContent = "00:00";
+    }
+  </script>
+</body>
+</html>
