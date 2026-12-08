@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>樂齡食農生活達人｜手機互動問答</title>
+  <title>樂齡食農生活達人｜手機互動問答（25題）</title>
   <style>
     :root {
       --bg-cream: #fbf8f1;
@@ -273,7 +273,7 @@
   <div class="app-wrap">
     <header class="top-header">
       <h1>樂齡食農生活達人｜手機互動問答</h1>
-      <p>吃在地・食當季・三章一Q・惜食與健康餐盤</p>
+      <p>共 25 題・每題 4 分（滿分 100 分）｜吃在地・食當季・三章一Q・惜食與健康餐盤</p>
       <div class="toolbar">
         <button type="button" class="btn" id="fontToggleBtn" onclick="toggleFontSize()">字體放大：關</button>
         <button type="button" class="btn" onclick="resetToStart()">重新登入</button>
@@ -301,7 +301,7 @@
     <section class="card hidden" id="quizCard">
       <div class="status-bar">
         <div>學員：<span id="displayStudentName">-</span></div>
-        <div>進度：<span id="progressText">1 / 19</span> 得分：<span id="scoreText">0</span></div>
+        <div>進度：<span id="progressText">1 / 25</span> 得分：<span id="scoreText">0</span></div>
         <div class="timer-pill">計時：<span id="timerText">00:00</span></div>
       </div>
 
@@ -335,7 +335,7 @@
   <!-- 置中即時回饋彈窗 -->
   <div class="modal-backdrop" id="feedbackModal" role="dialog" aria-modal="true">
     <div class="modal-box" id="feedbackBox">
-      <div class="modal-status" id="feedbackStatus">答對了！</div>
+      <div class="modal-status" id="feedbackStatus">答對了！＋4 分</div>
       <p id="feedbackExplanation" style="margin: 8px 0 18px;"></p>
       <button type="button" class="btn btn-primary" style="width: 100%;" id="modalNextBtn" onclick="handleModalNext()">
         下一題 ▶
@@ -344,7 +344,10 @@
   </div>
 
   <script>
+    const POINTS_PER_QUESTION = 4;
+
     const QUESTION_BANK = [
+      // 單元 1：吃在地・食當季與三章一Q（第 1–4 題）
       {
         unitLabel: "單元 1｜吃在地・食當季",
         q: "買菜時選擇「吃在地、食當季」的食材，最貼近下列哪一項好處？",
@@ -382,6 +385,20 @@
         explain: "「三章一Q」指的是有機標章、產銷履歷、CAS 標章與生產追溯 QR Code，有助於辨識來源與把關資訊。"
       },
       {
+        unitLabel: "單元 1｜三章一Q安心選",
+        q: "在農產品包裝上看到「生產追溯 QR Code」或「產銷履歷」時，代表什麼意義？",
+        options: [
+          "可查詢生產者或生產紀錄相關資訊，讓選購多一層安心參考",
+          "代表食物可以永遠不過期",
+          "表示不用清洗就能直接生吃所有農產",
+          "只有外銷國外的產品才會有"
+        ],
+        answer: 0,
+        explain: "追溯與履歷標示能幫助了解來源資訊，但買回家後仍要依食材特性清洗與妥善保存。"
+      },
+
+      // 單元 2：原型食物與神秘箱五感實物（第 5–10 題）
+      {
         unitLabel: "單元 2｜原型食物辨識",
         q: "下列哪一項最接近少加工、看得出原本樣貌的「原型食物」？",
         options: [
@@ -407,7 +424,7 @@
       },
       {
         unitLabel: "單元 2｜神秘箱實物・南薑",
-        q: "【南薑】摸起來硬實有節、帶有木質與胡椒清香的「南薑」，在料理與日常飲食中可以怎麼發揮好處？",
+        q: "【神秘箱・南薑】摸起來硬實有節、帶有木質與胡椒清香的「南薑」，在料理與日常飲食中可以怎麼發揮好處？",
         options: [
           "只能拿來當生菜沙拉吃，不能加熱",
           "可用於燉湯、滷肉或醃漬提味，幫助減少過多鹽巴",
@@ -419,7 +436,7 @@
       },
       {
         unitLabel: "單元 2｜神秘箱實物・檸檬香茅",
-        q: "【檸檬香茅】細長葉身、輕輕搓揉就會散發清新檸檬香氣的「檸檬香茅」，下列哪一項說法最貼近生活應用？",
+        q: "【神秘箱・檸檬香茅】細長葉身、輕輕搓揉就會散發清新檸檬香氣的「檸檬香茅」，下列哪一項說法最貼近生活應用？",
         options: [
           "只能種在深山裡，陽台完全種不活",
           "只能拿來掃地，不能煮茶或入菜",
@@ -431,7 +448,7 @@
       },
       {
         unitLabel: "單元 2｜神秘箱實物・老的秋葵",
-        q: "【老的秋葵】摸起來像五角秋葵卻硬得像木頭、搖起來有沙沙聲的「老秋葵」，代表什麼食農與惜食意義？",
+        q: "【神秘箱・老的秋葵】摸起來像五角秋葵卻硬得像木頭、搖起來有沙沙聲的「老秋葵」，代表什麼食農與惜食意義？",
         options: [
           "已經壞掉了，只能當一般垃圾丟棄",
           "採收太晚導致纖維木質化，但曬乾後種子可留種或作天然刷具／擺飾",
@@ -443,7 +460,7 @@
       },
       {
         unitLabel: "單元 2｜神秘箱實物・老的洛神",
-        q: "【老的洛神】摸起來像小花苞或小鈴鐺、在枝頭放老後水分減少、變乾硬深色的「老洛神」，可以怎麼看待與利用？",
+        q: "【神秘箱・老的洛神】摸起來像小花苞或小鈴鐺、在枝頭放老後水分減少、變乾硬深色的「老洛神」，可以怎麼看待與利用？",
         options: [
           "因為沒那麼水嫩，只能直接丟掉浪費",
           "雖然口感不如新鮮洛神鮮嫩，但仍可曬乾保存、留種或做堆肥循環利用",
@@ -453,6 +470,8 @@
         answer: 1,
         explain: "新鮮洛神酸甜多汁，放老後水分減少、質地變乾硬，不適合直接當鮮嫩食材吃，但仍可透過曬乾留存、收集種子或循環利用，讓食材發揮最後價值。"
       },
+
+      // 單元 3：冰箱尋寶與保鮮術（第 11–14 題）
       {
         unitLabel: "單元 3｜冰箱尋寶與保鮮術",
         q: "剛煮好的熱湯或滷肉，應該怎麼放進冰箱比較安全又不影響其他食材？",
@@ -490,6 +509,20 @@
         explain: "整條未切地瓜與乾燥整顆洋蔥適合放在陰涼通風乾燥處；一旦切開就要包好或密封冷藏並盡快食用。"
       },
       {
+        unitLabel: "單元 3｜冰箱尋寶與保鮮術",
+        q: "葉菜類放進冰箱冷藏前，搭配廚房紙巾或餐巾紙包覆再裝袋，主要目的是什麼？",
+        options: [
+          "吸除多餘水分、減少悶濕與水分散失，維持爽脆度",
+          "讓葉菜直接變成乾草",
+          "代替清洗步驟，完全不用洗菜",
+          "讓葉菜放上好幾個月都不會壞"
+        ],
+        answer: 0,
+        explain: "葉菜怕過度悶濕與脫水，用吸水紙巾包覆再裝袋冷藏，有助維持口感並減少黃化腐爛。"
+      },
+
+      // 單元 4：惜食全食物利用（第 15–18 題）
+      {
         unitLabel: "單元 4｜惜食全食物利用",
         q: "看到形狀彎曲、大小不一或表皮微瑕的「格外品（醜蔬果）」，下列哪種想法最符合惜食精神？",
         options: [
@@ -515,6 +548,18 @@
       },
       {
         unitLabel: "單元 4｜惜食全食物利用",
+        q: "製作柑橘或鳳梨皮環保清潔酵素時，下列哪一項安全提醒最重要？",
+        options: [
+          "發酵初期留意開蓋排氣、貼好標籤，且只作清潔用途不可飲用",
+          "把瓶蓋鎖緊完全不排氣，也不寫任何標示",
+          "當作果汁或飲料直接喝下去",
+          "隨意放在高溫火爐旁邊烘烤"
+        ],
+        answer: 0,
+        explain: "發酵過程會產生氣體，初期適度排氣並清楚標示用途，才能兼顧惜食與居家安全。"
+      },
+      {
+        unitLabel: "單元 4｜惜食全食物利用",
         q: "要減少家裡食材放到過期或壞掉，下列哪一個習慣最實用？",
         options: [
           "採買前先看冰箱庫存、量力而買，並將較早買的食材放在前面先吃",
@@ -525,6 +570,8 @@
         answer: 0,
         explain: "「先買先吃、適量採買」能從源頭減少浪費，也替荷包省錢。"
       },
+
+      // 單元 5：在地雜糧與減鹽調味（第 19–21 題）
       {
         unitLabel: "單元 5｜在地雜糧與減鹽調味",
         q: "想讓日常主食與飲食更豐富、增加膳食纖維與雜糧營養，可以怎麼做？",
@@ -550,6 +597,20 @@
         explain: "利用天然食材與香草辛香料增添香氣與層次，能幫助降低對高鈉醬料的依賴。"
       },
       {
+        unitLabel: "單元 5｜在地雜糧與減鹽調味",
+        q: "煮湯或炒菜時，若先用香菇、南薑或香茅增加香氣，對重口味習慣有什麼幫助？",
+        options: [
+          "能讓味道更有層次，即使少放一點鹽或醬油也比較容易接受",
+          "會讓食物完全沒有任何香氣",
+          "必須再加兩倍味精才會有味道",
+          "只適合加在甜點裡不能鹹食"
+        ],
+        answer: 0,
+        explain: "天然香氣能提升味覺滿足感，讓減鹽過程更溫和、更容易在日常生活中持續。"
+      },
+
+      // 單元 6：健康餐盤與食農行動（第 22–25 題）
+      {
         unitLabel: "單元 6｜健康餐盤與食農行動",
         q: "依照「我的餐盤」均衡飲食原則，下列哪一項比例概念最正確？",
         options: [
@@ -560,6 +621,30 @@
         ],
         answer: 0,
         explain: "「我的餐盤」用拳頭、掌心與比例口訣幫助日常抓份量，簡單好記、方便在生活中實踐。"
+      },
+      {
+        unitLabel: "單元 6｜健康餐盤與食農行動",
+        q: "「我的餐盤」中關於「豆魚蛋肉」與「水果」的份量比喻，下列哪一項正確？",
+        options: [
+          "豆魚蛋肉約一掌心，水果約一個拳頭大",
+          "水果要比整桌飯菜加起來還多十倍",
+          "完全不吃豆魚蛋肉",
+          "每天只吃一顆糖果算一份水果"
+        ],
+        answer: 0,
+        explain: "用自己的手掌心與拳頭作為日常份量參考，不用磅秤也能快速抓出大致比例。"
+      },
+      {
+        unitLabel: "單元 6｜健康餐盤與食農行動",
+        q: "分享「家庭記憶菜」或家常料理故事時，最能展現食農教育的哪一個面向？",
+        options: [
+          "把在地食材、季節記憶與家人情感串連起來，讓飲食文化被看見與傳承",
+          "只比誰的盤子最貴、最華麗",
+          "把吃不完的食物全部倒掉不留痕跡",
+          "只能照抄網路食譜不能有自己的生活經驗"
+        ],
+        answer: 0,
+        explain: "每一道家常菜都藏著生活智慧與家人陪伴，分享故事能讓健康飲食更有溫度。"
       },
       {
         unitLabel: "單元 6｜健康餐盤與食農行動",
@@ -653,7 +738,7 @@
       const labels = ["A", "B", "C", "D"];
 
       if (isCorrect) {
-        score += 10;
+        score += POINTS_PER_QUESTION;
         document.getElementById("scoreText").textContent = `${score}`;
       }
 
@@ -666,7 +751,7 @@
       box.classList.remove("is-correct", "is-wrong");
       if (isCorrect) {
         box.classList.add("is-correct");
-        statusEl.textContent = "答對了！＋10 分";
+        statusEl.textContent = `答對了！＋${POINTS_PER_QUESTION} 分`;
       } else {
         box.classList.add("is-wrong");
         statusEl.textContent = `這題正確答案是（${labels[item.answer]}）`;
@@ -693,7 +778,7 @@
       document.getElementById("quizCard").classList.add("hidden");
       document.getElementById("resultCard").classList.remove("hidden");
 
-      const maxScore = QUESTION_BANK.length * 10;
+      const maxScore = QUESTION_BANK.length * POINTS_PER_QUESTION;
       const timeStr = formatTime(elapsedSeconds);
 
       document.getElementById("resultSummaryTitle").textContent = `${studentName}，完成闖關囉！`;
@@ -703,6 +788,7 @@
       const shareText =
 `【樂齡食農生活達人｜闖關成績】
 學員：${studentName}
+題數：25 題（每題 4 分）
 得分：${score} / ${maxScore} 分
 花費時間：${timeStr}
 一起吃在地、食當季、惜食健康吃！`;
